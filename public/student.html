@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Student - Take Quizzes</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%);
+            padding: 10px;
+            min-height: 100vh;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+        .screen { display: none; padding: 20px; }
+        .active { display: block; }
+        .header {
+            background: #10ac84;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            transition: opacity 0.2s;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-primary { background: #10ac84; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-warning { background: #ff9f43; color: white; }
+        .btn-danger { background: #ff6b6b; color: white; }
+        .timer-display {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 5px;
+            margin: 10px 0;
+            transition: background-color 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+        .timer-display.warning { background: #ff9f43; }
+        .timer-display.critical { background: #ff4757; animation: pulse 1s infinite; }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+        .question-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .option {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .option:hover { border-color: #10ac84; background: #f0fff8; }
+        .option.selected { border-color: #10ac84; background: #d4f8e8; }
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #495057;
+            flex-shrink: 0;
+        }
+        .option.selected .option-letter {
+            background: #10ac84;
+            color: white;
+        }
+        .question-number {
+            background: #10ac84;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #333;
+            color: white;
+            border-radius: 5px;
+            display: none;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        .toast.show { display: block; animation: fadeInOut 3s; }
+        @keyframes fadeInOut { 0%,100% { opacity: 0; } 10%,90% { opacity: 1; } }
+        .progress-bar {
+            height: 5px;
+            background: #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #10ac84;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .navigation {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .navigation button { flex: 1; }
+        .finish-section {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .confirmation-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .confirmation-icon {
+            font-size: 60px;
+            color: #10ac84;
+            margin-bottom: 20px;
+        }
+        .timer-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .instructions-list {
+            text-align: left;
+            margin: 20px 0;
+            padding-left: 20px;
+        }
+        .instructions-list li { margin: 10px 0; }
+
+        /* Internet Status Bar */
+        .internet-status {
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .internet-status .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .internet-status.offline {
+            background: #d4f8e8;
+            color: #10ac84;
+            border: 1px solid #10ac84;
+        }
+        .internet-status.offline .status-dot {
+            background: #10ac84;
+        }
+        .internet-status.online {
+            background: #ffe0e0;
+            color: #ff4757;
+            border: 1px solid #ff4757;
+            animation: pulse 1.5s infinite;
+        }
+        .internet-status.online .status-dot {
+            background: #ff4757;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-buttons button { flex: 1; }
+
+        /* Stats */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stats-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .stats-value {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .stats-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Warning banner */
+        .warning-banner {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .warning-banner.show {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Anti-cheat alert */
+        .anti-cheat-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1002;
+            max-width: 300px;
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Context menu prevention */
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        input, textarea {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        /* Step indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ddd;
+        }
+        .step-dot.active {
+            background: #10ac84;
+        }
+        .step-dot.done {
+            background: #10ac84;
+        }
+
+        /* Download status area */
+        .download-area {
+            border: 2px dashed #10ac84;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .download-area.error {
+            border-color: #ff6b6b;
+            background: #ffecec;
+        }
+        .download-area.ready {
+            border-color: #10ac84;
+            background: #f0fff8;
+        }
+
+        /* Reg number display tag */
+        .reg-tag {
+            display: inline-block;
+            background: #10ac84;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-container">
+
+        <!-- Screen 1: Welcome + Registration -->
+        <div id="welcome-screen" class="screen active">
+            <div style="text-align: center; padding: 40px 20px;">
+                <div class="step-indicator">
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+                <h1 style="color: #10ac84; margin-bottom: 10px;">Quiz Student</h1>
+                <p style="margin-bottom: 30px; color: #666;">Take encrypted quizzes offline</p>
+
+                <div class="form-group" style="text-align: left; max-width: 400px; margin: 0 auto 20px;">
+                    <label>Registration Number</label>
+                    <input type="text" id="reg-number" placeholder="Enter your registration number" autocomplete="off">
+                    <small style="color: #666;">Required before loading the quiz</small>
+                </div>
+
+                <button class="btn btn-primary" onclick="goToLoadScreen()" style="max-width: 400px;">
+                    Continue
+                </button>
+
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-top: 30px; text-align: left;">
+                    <p><strong>Important Notice:</strong></p>
+                    <p style="font-size: 14px; margin-top: 10px;">
+                        - Your activity during the quiz is logged<br>
+                        - Tab switches and internet connectivity are tracked<br>
+                        - Tampering attempts are detected and logged<br>
+                        - All logs are included in your response file
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2: Load Quiz -->
+        <div id="load-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="showScreen('welcome-screen')">&#8592;</button>
+                <h2>Load Quiz</h2>
+                <span class="reg-tag" id="load-reg-tag" style="margin-left: auto;"></span>
+            </div>
+
+            <div style="padding: 20px;">
+                <div class="step-indicator">
+                    <div class="step-dot done"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                    <div class="step-dot"></div>
+                </div>
+
+                <div class="download-area" id="download-area">
+                    <h3>Quiz File</h3>
+                    <p id="download-status">Checking quiz download status...</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Quiz Password:</label>
+                    <input type="password" id="quiz-password" placeholder="Enter password from teacher">
+                </div>
+
+                <button class="btn btn-primary" onclick="loadQuiz()">
+                    Open Quiz
+                </button>
+            </div>
+        </div>
+
+        <!-- Screen 3: Go Offline + Confirmation -->
+        <div id="confirmation-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="cancelQuizStart()">&#8592;</button>
+                <h2>Ready to Start</h2>
+                <span class="reg-tag" id="confirm-reg-tag" style="margin-left: auto;"></span>
+            </div>
+
+            <div class="confirmation-screen">
+                <div class="step-indicator">
+                    <div class="step-dot done"></div>
+                    <div class="step-dot done"></div>
+                    <div class="step-dot active"></div>
+                    <div class="step-dot"></div>
+                </div>
+
+                <h2 id="confirm-quiz-name">Quiz Name</h2>
+
+                <div class="stats-bar" style="margin: 20px 0;">
+                    <div class="stats-item">
+                        <span class="stats-value" id="confirm-question-count">0</span>
+                        <span class="stats-label">Questions</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-value" id="confirm-time-limit">--</span>
+                        <span class="stats-label">Minutes</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-value" id="confirm-total-points">0</span>
+                        <span class="stats-label">Points</span>
+                    </div>
+                </div>
+
+                <!-- Internet status on confirmation screen -->
+                <div class="internet-status" id="confirm-internet-status">
+                    <span class="status-dot"></span>
+                    <span id="confirm-internet-text">Checking...</span>
+                </div>
+
+                <div id="offline-instruction" style="margin: 15px 0;">
+                    <div class="timer-warning" id="offline-warning">
+                        <h4>Please enable Airplane Mode now</h4>
+                        <p>You must go offline before starting the quiz. The Start button will be enabled once you are offline.</p>
+                    </div>
+                </div>
+
+                <div id="timer-warning-container" style="display: none;">
+                    <div class="timer-warning">
+                        <h4>Timer Will Start Immediately!</h4>
+                        <p>Once you click "Start Quiz", the timer will begin and cannot be paused or reset.</p>
+                    </div>
+                </div>
+
+                <div class="timer-warning">
+                    <h4>Activity Monitoring Enabled</h4>
+                    <p>The following activities will be logged:</p>
+                    <ul class="instructions-list">
+                        <li>Start and end time of quiz</li>
+                        <li>Internet connectivity changes</li>
+                        <li>Tab/window switches</li>
+                        <li>Copy/paste attempts</li>
+                        <li>Developer tools usage</li>
+                    </ul>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button class="btn btn-secondary" onclick="cancelQuizStart()">
+                        Go Back
+                    </button>
+                    <button class="btn btn-primary" id="start-quiz-btn" onclick="startQuiz()" disabled>
+                        Start Quiz
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 4: Quiz -->
+        <div id="quiz-screen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="showFinishConfirmation()">&#8592;</button>
+                <h2 id="quiz-title">Quiz</h2>
+                <span class="reg-tag" id="quiz-reg-tag" style="margin-left: auto;"></span>
+            </div>
+
+            <!-- Persistent Internet Status Bar -->
+            <div class="internet-status offline" id="quiz-internet-status" style="margin: 10px 20px 0 20px; border-radius: 5px;">
+                <span class="status-dot"></span>
+                <span id="quiz-internet-text">Offline</span>
+            </div>
+
+            <div id="warning-banner" class="warning-banner">
+                Activity logged: <span id="warning-text"></span>
+            </div>
+
+            <div id="timer-container" style="display: none;">
+                <div class="timer-display" id="timer">00:00</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stats-item">
+                    <span class="stats-value" id="current-question">1</span>
+                    <span class="stats-label">Current</span>
+                </div>
+                <div class="stats-item">
+                    <span class="stats-value" id="total-questions">0</span>
+                    <span class="stats-label">Total</span>
+                </div>
+                <div class="stats-item">
+                    <span class="stats-value" id="answered-count">0</span>
+                    <span class="stats-label">Answered</span>
+                </div>
+                <div class="stats-item">
+                    <span class="stats-value" id="tab-switch-count">0</span>
+                    <span class="stats-label">Tab Switches</span>
+                </div>
+            </div>
+
+            <div id="question-display">
+                <!-- Questions shown here -->
+            </div>
+
+            <div class="navigation" id="navigation">
+                <!-- Navigation buttons -->
+            </div>
+        </div>
+
+        <!-- Screen 5: Finish -->
+        <div id="finish-screen" class="screen">
+            <div class="header">
+                <h2 style="margin-left: 15px;">Quiz Completed</h2>
+                <span class="reg-tag" id="finish-reg-tag" style="margin-left: auto;"></span>
+            </div>
+
+            <div class="finish-section">
+                <h3 style="color: #10ac84; margin-bottom: 20px;">Your responses are saved</h3>
+
+                <div class="stats-bar" style="margin: 20px 0;">
+                    <div class="stats-item">
+                        <span class="stats-value" id="finish-answered">0</span>
+                        <span class="stats-label">Answered</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-value" id="finish-total">0</span>
+                        <span class="stats-label">Total</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-value" id="finish-tab-switches">0</span>
+                        <span class="stats-label">Tab Switches</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-value" id="finish-internet-changes">0</span>
+                        <span class="stats-label">Internet Changes</span>
+                    </div>
+                </div>
+
+                <!-- Internet status on finish screen -->
+                <div class="internet-status" id="finish-internet-status" style="margin: 20px 0;">
+                    <span class="status-dot"></span>
+                    <span id="finish-internet-text">Checking...</span>
+                </div>
+
+                <div id="finish-offline-msg" style="margin: 15px 0;">
+                    <div class="timer-warning">
+                        <h4>Please turn on your internet now</h4>
+                        <p>Disable Airplane Mode so you can upload your responses.</p>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="upload-btn" onclick="uploadResponses()" disabled>
+                    Upload Responses
+                </button>
+                <p id="upload-status" style="margin-top: 10px; font-size: 14px; color: #666;"></p>
+
+                <button class="btn btn-secondary" onclick="saveResponseLocally()" style="margin-top: 10px;">
+                    Download Response File (Backup)
+                </button>
+
+                <p style="margin-top: 20px; font-size: 14px; color: #666;">
+                    Upload sends your encrypted responses directly. Use the download button as a backup if upload fails.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Finish Confirmation -->
+    <div class="modal-overlay" id="finish-modal">
+        <div class="modal-content">
+            <h3>Finish Quiz?</h3>
+            <p id="unanswered-warning"></p>
+            <p><strong>Note:</strong> You cannot return to the quiz after finishing.</p>
+
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="hideFinishModal()">
+                    Continue Quiz
+                </button>
+                <button class="btn btn-danger" onclick="confirmFinishQuiz()">
+                    Finish Quiz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Anti-cheat Alert -->
+    <div class="anti-cheat-alert" id="anti-cheat-alert">
+        <strong>Suspicious Activity Detected</strong>
+        <p id="alert-message"></p>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==================== CONFIG ====================
+        const QUIZ_SOURCE_URL = 'https://raw.githubusercontent.com/DarkMatrix07/offline_quiz_app/refs/heads/main/Quiz_1_1768983721552.quiz';
+        const QUIZ_SOURCE_NAME = 'Quiz_1_1768983721552.quiz';
+        const API_BASE_URL = ''; // Leave empty to use same origin (Vercel)
+
+        // ==================== ACTIVITY LOGGER ====================
+        class ActivityLogger {
+            constructor() {
+                this.logs = {
+                    answers: [],
+                    tabSwitches: [],
+                    appSwitches: [],
+                    copyAttempts: [],
+                    events: [],
+                    networkChanges: [],
+                    regNumber: null
+                };
+                this.startTime = null;
+                this.quizStartTime = null;
+                this.onlineStatus = null;
+                this.tabVisible = true;
+                this.tabSwitchCount = 0;
+                this.copyAttempts = 0;
+                this.internetChangeCount = 0;
+                this.isMonitoring = false;
+
+                this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+                this.handleFocus = this.handleFocus.bind(this);
+                this.handleBlur = this.handleBlur.bind(this);
+                this.handleCopy = this.handleCopy.bind(this);
+                this.handleOnline = this.handleOnline.bind(this);
+                this.handleOffline = this.handleOffline.bind(this);
+
+                this.startTime = Date.now();
+            }
+
+            startMonitoring() {
+                if (this.isMonitoring) return;
+                this.isMonitoring = true;
+                this.quizStartTime = Date.now();
+
+                this.tabVisible = !document.hidden;
+                document.addEventListener('visibilitychange', this.handleVisibilityChange);
+                window.addEventListener('focus', this.handleFocus);
+                window.addEventListener('blur', this.handleBlur);
+                document.addEventListener('copy', this.handleCopy);
+
+                this.onlineStatus = navigator.onLine === true;
+                this.logNetworkState(this.onlineStatus, true);
+                window.addEventListener('online', this.handleOnline);
+                window.addEventListener('offline', this.handleOffline);
+            }
+
+            stopMonitoring() {
+                if (!this.isMonitoring) return;
+                this.isMonitoring = false;
+
+                document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+                window.removeEventListener('focus', this.handleFocus);
+                window.removeEventListener('blur', this.handleBlur);
+                document.removeEventListener('copy', this.handleCopy);
+                window.removeEventListener('online', this.handleOnline);
+                window.removeEventListener('offline', this.handleOffline);
+            }
+
+            logAnswer(questionIndex, answer, questionText) {
+                this.logs.answers.push({
+                    questionIndex: questionIndex,
+                    questionText: questionText.substring(0, 100),
+                    answer: answer,
+                    timestamp: new Date().toISOString(),
+                    timeSinceStart: Date.now() - this.quizStartTime
+                });
+            }
+
+            logEvent(eventType, details = {}) {
+                this.logs.events.push({
+                    event: eventType,
+                    details: details,
+                    timestamp: new Date().toISOString(),
+                    timeSinceStart: this.quizStartTime ? Date.now() - this.quizStartTime : 0
+                });
+            }
+
+            handleVisibilityChange() {
+                const timestamp = new Date().toISOString();
+                const timeSinceStart = Date.now() - this.quizStartTime;
+
+                if (document.hidden) {
+                    this.tabVisible = false;
+                    this.tabSwitchCount++;
+                    this.logs.tabSwitches.push({
+                        event: 'tab_hidden',
+                        timestamp: timestamp,
+                        timeSinceStart: timeSinceStart,
+                        switchNumber: this.tabSwitchCount
+                    });
+                    this.showWarning('Tab switched away');
+                } else {
+                    this.tabVisible = true;
+                    this.logs.tabSwitches.push({
+                        event: 'tab_visible',
+                        timestamp: timestamp,
+                        timeSinceStart: timeSinceStart,
+                        switchNumber: this.tabSwitchCount
+                    });
+                }
+
+                const el = document.getElementById('tab-switch-count');
+                if (el) el.textContent = this.tabSwitchCount;
+            }
+
+            handleFocus() {
+                this.logs.appSwitches.push({
+                    event: 'window_focused',
+                    timestamp: new Date().toISOString(),
+                    timeSinceStart: Date.now() - this.quizStartTime
+                });
+            }
+
+            handleBlur() {
+                this.logs.appSwitches.push({
+                    event: 'window_blurred',
+                    timestamp: new Date().toISOString(),
+                    timeSinceStart: Date.now() - this.quizStartTime
+                });
+            }
+
+            handleCopy(event) {
+                const selection = window.getSelection().toString();
+                this.copyAttempts++;
+                this.logs.copyAttempts.push({
+                    timestamp: new Date().toISOString(),
+                    timeSinceStart: Date.now() - this.quizStartTime,
+                    attemptNumber: this.copyAttempts,
+                    selectedText: selection.substring(0, 100)
+                });
+                this.showAntiCheatAlert('Copy attempt detected');
+            }
+
+            handleOnline() {
+                if (this.onlineStatus === true) return;
+                this.onlineStatus = true;
+                this.logNetworkState(true, false);
+                updateInternetStatusUI();
+            }
+
+            handleOffline() {
+                if (this.onlineStatus === false) return;
+                this.onlineStatus = false;
+                this.logNetworkState(false, false);
+                updateInternetStatusUI();
+            }
+
+            logNetworkState(isOnline, isInitial) {
+                if (!isInitial) {
+                    this.internetChangeCount++;
+                    if (isOnline) {
+                        this.showWarning('Internet connectivity detected');
+                    }
+                }
+                this.logs.networkChanges.push({
+                    state: isOnline ? 'online' : 'offline',
+                    timestamp: new Date().toISOString(),
+                    timeSinceStart: Date.now() - this.quizStartTime
+                });
+            }
+
+            setRegNumber(regNumber) {
+                this.logs.regNumber = regNumber;
+            }
+
+            showWarning(message) {
+                const banner = document.getElementById('warning-banner');
+                const text = document.getElementById('warning-text');
+                if (banner && text) {
+                    text.textContent = message;
+                    banner.classList.add('show');
+                    setTimeout(() => banner.classList.remove('show'), 3000);
+                }
+            }
+
+            showAntiCheatAlert(message) {
+                const alert = document.getElementById('anti-cheat-alert');
+                const alertMessage = document.getElementById('alert-message');
+                if (alert && alertMessage) {
+                    alertMessage.textContent = message;
+                    alert.style.display = 'block';
+                    setTimeout(() => alert.style.display = 'none', 3000);
+                }
+            }
+
+            getSummary() {
+                return {
+                    totalAnswers: this.logs.answers.length,
+                    totalTabSwitches: this.tabSwitchCount,
+                    totalAppSwitches: this.logs.appSwitches.length,
+                    totalCopyAttempts: this.copyAttempts,
+                    totalInternetChanges: this.internetChangeCount,
+                    regNumber: this.logs.regNumber,
+                    quizDuration: Math.round((Date.now() - this.quizStartTime) / 1000)
+                };
+            }
+
+            getAllLogs() {
+                return {
+                    summary: this.getSummary(),
+                    regNumber: this.logs.regNumber,
+                    answers: this.logs.answers,
+                    tabSwitches: this.logs.tabSwitches,
+                    appSwitches: this.logs.appSwitches,
+                    copyAttempts: this.logs.copyAttempts,
+                    events: this.logs.events,
+                    networkChanges: this.logs.networkChanges,
+                    startTime: this.quizStartTime,
+                    endTime: Date.now()
+                };
+            }
+        }
+
+        // ==================== STATE ====================
+        let downloadedQuizBlob = null;
+        let downloadPromise = null;
+        let quizData = null;
+        let currentQuestionIndex = 0;
+        let answers = [];
+        let timer = null;
+        let timeLeft = 0;
+        let totalTime = 0;
+        let quizStarted = false;
+        let quizFinished = false;
+        let shuffledQuestions = [];
+        let shuffledIndices = [];
+        let activityLogger = null;
+        let studentRegNumber = '';
+        let preparedResponse = null;
+        let uploadInProgress = false;
+        let uploadSuccessful = false;
+        let typingTimeout = null;
+        let internetCheckInterval = null;
+
+        // ==================== INTERNET STATUS ====================
+        function updateInternetStatusUI() {
+            const isOnline = navigator.onLine;
+
+            // Quiz screen status bar
+            const quizStatus = document.getElementById('quiz-internet-status');
+            const quizText = document.getElementById('quiz-internet-text');
+            if (quizStatus && quizText) {
+                quizStatus.className = 'internet-status ' + (isOnline ? 'online' : 'offline');
+                quizText.textContent = isOnline
+                    ? 'Online detected at ' + new Date().toLocaleTimeString() + ' - LOGGED'
+                    : 'Offline';
+            }
+
+            // Confirmation screen status
+            const confirmStatus = document.getElementById('confirm-internet-status');
+            const confirmText = document.getElementById('confirm-internet-text');
+            const startBtn = document.getElementById('start-quiz-btn');
+            const offlineWarning = document.getElementById('offline-warning');
+            if (confirmStatus && confirmText) {
+                confirmStatus.className = 'internet-status ' + (isOnline ? 'online' : 'offline');
+                if (isOnline) {
+                    confirmText.textContent = 'You are ONLINE. Please enable Airplane Mode.';
+                    if (startBtn) startBtn.disabled = true;
+                    if (offlineWarning) offlineWarning.style.display = '';
+                } else {
+                    confirmText.textContent = 'You are OFFLINE. Ready to start!';
+                    if (startBtn) startBtn.disabled = false;
+                    if (offlineWarning) offlineWarning.style.display = 'none';
+                }
+            }
+
+            // Finish screen status
+            const finishStatus = document.getElementById('finish-internet-status');
+            const finishText = document.getElementById('finish-internet-text');
+            const uploadBtn = document.getElementById('upload-btn');
+            const finishOfflineMsg = document.getElementById('finish-offline-msg');
+            if (finishStatus && finishText) {
+                finishStatus.className = 'internet-status ' + (isOnline ? 'online' : 'offline');
+                if (isOnline) {
+                    finishText.textContent = 'You are online. Upload your responses now!';
+                    if (uploadBtn && !uploadSuccessful) uploadBtn.disabled = false;
+                    if (finishOfflineMsg) finishOfflineMsg.style.display = 'none';
+                } else {
+                    finishText.textContent = 'You are offline. Please turn on internet.';
+                    if (uploadBtn) uploadBtn.disabled = true;
+                    if (finishOfflineMsg) finishOfflineMsg.style.display = '';
+                }
+            }
+        }
+
+        function startInternetPolling() {
+            updateInternetStatusUI();
+            window.addEventListener('online', updateInternetStatusUI);
+            window.addEventListener('offline', updateInternetStatusUI);
+            // Poll every 2 seconds as backup
+            if (internetCheckInterval) clearInterval(internetCheckInterval);
+            internetCheckInterval = setInterval(updateInternetStatusUI, 2000);
+        }
+
+        // ==================== SCREEN NAVIGATION ====================
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+
+            if (screenId === 'quiz-screen') {
+                updateQuizStats();
+            } else if (screenId === 'finish-screen') {
+                updateFinishStats();
+            }
+            updateInternetStatusUI();
+        }
+
+        // ==================== WELCOME SCREEN ====================
+        function goToLoadScreen() {
+            const regInput = document.getElementById('reg-number');
+            const regNumber = regInput.value.trim();
+
+            if (!regNumber || regNumber.length < 2) {
+                showToast('Please enter a valid registration number');
+                regInput.focus();
+                return;
+            }
+
+            studentRegNumber = regNumber;
+
+            // Show reg number on all screens
+            document.querySelectorAll('#load-reg-tag, #confirm-reg-tag, #quiz-reg-tag, #finish-reg-tag').forEach(el => {
+                el.textContent = regNumber;
+            });
+
+            showScreen('load-screen');
+            downloadQuizFile();
+        }
+
+        // ==================== QUIZ DOWNLOAD ====================
+        function updateDownloadStatus(message, state) {
+            const statusEl = document.getElementById('download-status');
+            const area = document.getElementById('download-area');
+            if (statusEl) statusEl.textContent = message;
+            if (area) {
+                area.className = 'download-area';
+                if (state === 'error') area.classList.add('error');
+                else if (state === 'ready') area.classList.add('ready');
+            }
+        }
+
+        async function downloadQuizFile() {
+            if (downloadedQuizBlob) return downloadedQuizBlob;
+            if (downloadPromise) return downloadPromise;
+
+            updateDownloadStatus('Downloading quiz file...', 'pending');
+            downloadPromise = (async () => {
+                try {
+                    const response = await fetch(QUIZ_SOURCE_URL);
+                    if (!response.ok) throw new Error('Download failed: ' + response.status);
+                    const blob = await response.blob();
+                    downloadedQuizBlob = blob;
+                    updateDownloadStatus('Quiz file ready: ' + QUIZ_SOURCE_NAME, 'ready');
+                    return downloadedQuizBlob;
+                } catch (error) {
+                    updateDownloadStatus('Download failed. Check internet and reload.', 'error');
+                    showToast('Unable to download quiz file. Check your internet.');
+                    return null;
+                } finally {
+                    downloadPromise = null;
+                }
+            })();
+
+            return downloadPromise;
+        }
+
+        // ==================== QUIZ LOADING ====================
+        async function loadQuiz() {
+            const password = document.getElementById('quiz-password').value;
+
+            if (!password) {
+                showToast('Please enter the quiz password!');
+                return;
+            }
+
+            let quizBlob = downloadedQuizBlob;
+            if (!quizBlob) {
+                quizBlob = await downloadQuizFile();
+                if (!quizBlob) return;
+            }
+
+            try {
+                const text = await readFileAsText(quizBlob);
+                const data = JSON.parse(text);
+
+                if (data.type === 'QUIZ_FILE_V3' && data.encrypted) {
+                    try {
+                        quizData = await secureCrypto.decrypt(data.encrypted, password);
+
+                        if (!quizData.questions || !quizData.name) {
+                            throw new Error('Invalid quiz data');
+                        }
+
+                        // Shuffle questions
+                        shuffledIndices = Array.from({length: quizData.questions.length}, (_, i) => i);
+                        shuffledQuestions = [...quizData.questions];
+
+                        for (let i = shuffledIndices.length - 1; i > 0; i--) {
+                            const j = Math.floor(Math.random() * (i + 1));
+                            [shuffledIndices[i], shuffledIndices[j]] = [shuffledIndices[j], shuffledIndices[i]];
+                            [shuffledQuestions[i], shuffledQuestions[j]] = [shuffledQuestions[j], shuffledQuestions[i]];
+                        }
+
+                        answers = new Array(quizData.questions.length).fill('');
+
+                        // Fill confirmation screen
+                        document.getElementById('confirm-quiz-name').textContent = quizData.name;
+                        document.getElementById('confirm-question-count').textContent = quizData.questions.length;
+                        document.getElementById('confirm-time-limit').textContent = quizData.timer > 0 ? quizData.timer : 'No limit';
+                        document.getElementById('confirm-total-points').textContent = quizData.questions.reduce((sum, q) => sum + (q.points || 1), 0);
+
+                        if (quizData.timer && quizData.timer > 0) {
+                            document.getElementById('timer-warning-container').style.display = 'block';
+                        }
+
+                        showScreen('confirmation-screen');
+                    } catch (decryptError) {
+                        throw new Error('Invalid password or corrupted file');
+                    }
+                } else {
+                    showToast('Invalid quiz file format');
+                }
+
+            } catch (error) {
+                showToast('Invalid password or corrupted file');
+            }
+        }
+
+        function readFileAsText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = e => reject(e);
+                reader.readAsText(file);
+            });
+        }
+
+        // ==================== QUIZ START ====================
+        function cancelQuizStart() {
+            resetQuiz();
+            showScreen('load-screen');
+        }
+
+        function startQuiz() {
+            if (!quizData) return;
+            if (navigator.onLine) {
+                showToast('Please go offline first (enable Airplane Mode)');
+                return;
+            }
+
+            activityLogger = new ActivityLogger();
+            activityLogger.setRegNumber(studentRegNumber);
+            activityLogger.startMonitoring();
+
+            document.getElementById('quiz-title').textContent = quizData.name;
+            document.getElementById('total-questions').textContent = quizData.questions.length;
+
+            if (quizData.timer && quizData.timer > 0) {
+                totalTime = quizData.timer * 60;
+                timeLeft = totalTime;
+                document.getElementById('timer-container').style.display = 'block';
+                updateTimerDisplay();
+            }
+
+            quizStarted = true;
+            showScreen('quiz-screen');
+            showQuestion(0);
+
+            if (timer) clearInterval(timer);
+            if (quizData.timer > 0) {
+                timer = setInterval(updateTimer, 1000);
+            }
+
+            showToast('Quiz started!');
+        }
+
+        function resetQuiz() {
+            quizData = null;
+            currentQuestionIndex = 0;
+            answers = [];
+            shuffledQuestions = [];
+            shuffledIndices = [];
+            if (timer) clearInterval(timer);
+            timer = null;
+            quizStarted = false;
+            quizFinished = false;
+            preparedResponse = null;
+            uploadInProgress = false;
+            uploadSuccessful = false;
+
+            if (activityLogger) {
+                activityLogger.stopMonitoring();
+                activityLogger = null;
+            }
+
+            const uploadStatus = document.getElementById('upload-status');
+            if (uploadStatus) {
+                uploadStatus.textContent = '';
+                uploadStatus.style.color = '#666';
+            }
+
+            if (downloadedQuizBlob) {
+                updateDownloadStatus('Quiz file ready: ' + QUIZ_SOURCE_NAME, 'ready');
+            } else {
+                updateDownloadStatus('Quiz file not downloaded.', 'pending');
+            }
+            document.getElementById('quiz-password').value = '';
+            document.getElementById('timer-container').style.display = 'none';
+        }
+
+        // ==================== TIMER ====================
+        function updateTimer() {
+            if (!quizStarted || quizFinished) return;
+
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                autoSubmit();
+                return;
+            }
+
+            timeLeft--;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = minutes.toString().padStart(2, '0') + ':' + seconds.toString().padStart(2, '0');
+
+            const percent = ((totalTime - timeLeft) / totalTime) * 100;
+            document.getElementById('progress-fill').style.width = percent + '%';
+
+            timerEl.className = 'timer-display';
+            if (timeLeft < 60) {
+                timerEl.classList.add('critical');
+            } else if (timeLeft < 300) {
+                timerEl.classList.add('warning');
+            }
+        }
+
+        function autoSubmit() {
+            if (quizFinished) return;
+            showToast('Time is up! Submitting quiz...');
+            if (activityLogger) {
+                activityLogger.logEvent('timer_expired_auto_submit', { timeLeft, totalTime });
+            }
+            setTimeout(() => finishQuiz(), 1000);
+        }
+
+        // ==================== QUESTIONS ====================
+        function showQuestion(index) {
+            if (!quizData || index < 0 || index >= shuffledQuestions.length) return;
+
+            currentQuestionIndex = index;
+            const question = shuffledQuestions[index];
+            const originalIndex = shuffledIndices[index];
+
+            let html = '<div class="question-container">';
+            html += '<div style="margin-bottom: 15px;">';
+            html += '<span class="question-number">' + (index + 1) + '</span>';
+            html += '<span style="font-weight: bold;">Question ' + (index + 1) + ' of ' + shuffledQuestions.length + '</span>';
+            if (question.points) {
+                html += '<span style="float: right; color: #666;">' + question.points + ' point' + (question.points !== 1 ? 's' : '') + '</span>';
+            }
+            html += '</div>';
+            html += '<div style="font-size: 18px; margin-bottom: 20px; line-height: 1.5;">' + question.text + '</div>';
+
+            if (question.type === 'mcq') {
+                html += '<div id="options-container">';
+                Object.entries(question.options).forEach(([key, value]) => {
+                    const isSelected = answers[originalIndex] === key;
+                    html += '<div class="option ' + (isSelected ? 'selected' : '') + '" onclick="selectOption(\'' + key + '\', ' + originalIndex + ')">';
+                    html += '<span class="option-letter">' + key + '</span>';
+                    html += '<span>' + value + '</span>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            } else if (question.type === 'fill') {
+                html += '<div class="form-group">';
+                html += '<input type="text" id="fill-answer" value="' + (answers[originalIndex] || '') + '" placeholder="Type your answer here..." oninput="updateFillAnswer(this.value, ' + originalIndex + ')" autocomplete="off">';
+                html += '</div>';
+            } else if (question.type === 'tf') {
+                html += '<div style="display: flex; gap: 10px; margin-top: 15px;">';
+                html += '<button class="btn ' + (answers[originalIndex] === 'true' ? 'btn-primary' : 'btn-secondary') + '" onclick="selectOption(\'true\', ' + originalIndex + ')" style="flex: 1;">True</button>';
+                html += '<button class="btn ' + (answers[originalIndex] === 'false' ? 'btn-primary' : 'btn-secondary') + '" onclick="selectOption(\'false\', ' + originalIndex + ')" style="flex: 1;">False</button>';
+                html += '</div>';
+            }
+
+            html += '</div>';
+            document.getElementById('question-display').innerHTML = html;
+
+            updateQuizStats();
+            updateNavigation();
+        }
+
+        function selectOption(value, originalIndex) {
+            answers[originalIndex] = value;
+            if (activityLogger) {
+                const question = quizData.questions[originalIndex];
+                activityLogger.logAnswer(originalIndex, value, question ? question.text : '');
+            }
+            showQuestion(currentQuestionIndex);
+        }
+
+        function updateFillAnswer(value, originalIndex) {
+            answers[originalIndex] = value;
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                if (activityLogger) {
+                    const question = quizData.questions[originalIndex];
+                    activityLogger.logAnswer(originalIndex, value, question ? question.text : '');
+                }
+            }, 1000);
+        }
+
+        function updateQuizStats() {
+            if (!quizData) return;
+            const answered = answers.filter(a => a !== '').length;
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('answered-count').textContent = answered;
+            if (activityLogger) {
+                document.getElementById('tab-switch-count').textContent = activityLogger.tabSwitchCount;
+            }
+        }
+
+        function updateFinishStats() {
+            if (!quizData) return;
+            const answered = answers.filter(a => a !== '').length;
+            document.getElementById('finish-answered').textContent = answered;
+            document.getElementById('finish-total').textContent = quizData.questions.length;
+            if (activityLogger) {
+                document.getElementById('finish-tab-switches').textContent = activityLogger.tabSwitchCount;
+                document.getElementById('finish-internet-changes').textContent = activityLogger.internetChangeCount;
+            }
+        }
+
+        function updateNavigation() {
+            const total = shuffledQuestions.length;
+            let html = '';
+
+            if (currentQuestionIndex > 0) {
+                html += '<button class="btn btn-secondary" onclick="prevQuestion()">Previous</button>';
+            } else {
+                html += '<button class="btn btn-secondary" disabled>Previous</button>';
+            }
+
+            if (currentQuestionIndex < total - 1) {
+                html += '<button class="btn btn-primary" onclick="nextQuestion()">Next</button>';
+            } else {
+                html += '<button class="btn btn-warning" onclick="showFinishConfirmation()">Finish Quiz</button>';
+            }
+
+            document.getElementById('navigation').innerHTML = html;
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) showQuestion(currentQuestionIndex - 1);
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < shuffledQuestions.length - 1) showQuestion(currentQuestionIndex + 1);
+        }
+
+        // ==================== FINISH QUIZ ====================
+        function showFinishConfirmation() {
+            if (quizFinished) return;
+
+            const unanswered = answers.filter(a => a === '').length;
+            const warningEl = document.getElementById('unanswered-warning');
+            if (unanswered > 0) {
+                warningEl.innerHTML = 'You have <strong>' + unanswered + ' unanswered question' + (unanswered > 1 ? 's' : '') + '</strong>. Are you sure you want to finish?';
+            } else {
+                warningEl.textContent = 'All questions answered. Ready to submit?';
+            }
+
+            if (activityLogger) {
+                activityLogger.logEvent('finish_confirmation_opened', {
+                    timeLeft: timeLeft,
+                    currentQuestion: currentQuestionIndex
+                });
+            }
+
+            document.getElementById('finish-modal').classList.add('active');
+        }
+
+        function hideFinishModal() {
+            document.getElementById('finish-modal').classList.remove('active');
+            if (activityLogger) {
+                activityLogger.logEvent('finish_cancelled', { timeLeft });
+            }
+        }
+
+        function confirmFinishQuiz() {
+            hideFinishModal();
+            if (activityLogger) {
+                activityLogger.logEvent('quiz_manually_finished', {
+                    timeLeft: timeLeft,
+                    answeredCount: answers.filter(a => a !== '').length,
+                    timestamp: Date.now()
+                });
+            }
+            finishQuiz();
+        }
+
+        function finishQuiz() {
+            if (quizFinished) return;
+            quizFinished = true;
+
+            if (timer) { clearInterval(timer); timer = null; }
+            if (activityLogger) {
+                activityLogger.stopMonitoring();
+                activityLogger.logEvent('quiz_completed', {
+                    finalTimeLeft: timeLeft,
+                    totalDuration: activityLogger.quizStartTime ? Date.now() - activityLogger.quizStartTime : 0
+                });
+            }
+
+            showScreen('finish-screen');
+        }
+
+        // ==================== RESPONSE FILE ====================
+        async function prepareResponseFile() {
+            if (preparedResponse) return preparedResponse;
+
+            if (!quizData) {
+                showToast('No quiz data found');
+                return null;
+            }
+
+            if (activityLogger) {
+                activityLogger.setRegNumber(studentRegNumber);
+            }
+
+            const responsePassword = quizData.responsePassword;
+            if (!responsePassword) {
+                showToast('Response password not found in quiz data');
+                return null;
+            }
+
+            const timestamp = Date.now();
+            const createdAt = new Date(timestamp).toISOString();
+
+            const responseData = {
+                version: '5.0',
+                type: 'response',
+                quizName: quizData.name,
+                regNumber: studentRegNumber,
+                submittedAt: createdAt,
+                activityLogs: activityLogger ? activityLogger.getAllLogs() : {
+                    summary: { totalAnswers: 0, totalTabSwitches: 0, totalAppSwitches: 0, totalCopyAttempts: 0, regNumber: studentRegNumber },
+                    regNumber: studentRegNumber,
+                    answers: [], tabSwitches: [], appSwitches: [], copyAttempts: []
+                }
+            };
+
+            let encryptedResponse;
+            try {
+                encryptedResponse = await secureCrypto.encrypt(responseData, responsePassword);
+            } catch (encryptError) {
+                showToast('Encryption failed. Please try again.');
+                return null;
+            }
+
+            const fileContent = JSON.stringify({
+                type: 'RESPONSE_FILE_V5',
+                version: '5.0',
+                encrypted: encryptedResponse,
+                quizName: quizData.name,
+                regNumber: studentRegNumber,
+                createdAt: createdAt,
+                encryptionMethod: 'AES-256-GCM'
+            }, null, 2);
+
+            const safeQuizName = quizData.name.replace(/[^a-z0-9]/gi, '_');
+            const fileName = safeQuizName + '_' + studentRegNumber + '_' + timestamp + '.response';
+
+            preparedResponse = { fileName, fileContent, createdAt };
+            return preparedResponse;
+        }
+
+        // ==================== UPLOAD VIA VERCEL API ====================
+        function setUploadStatus(message, state) {
+            const statusEl = document.getElementById('upload-status');
+            if (!statusEl) return;
+            statusEl.textContent = message;
+            statusEl.style.color = state === 'error' ? '#ff6b6b' : state === 'success' ? '#10ac84' : '#666';
+        }
+
+        async function uploadResponses() {
+            if (uploadSuccessful || uploadInProgress) return;
+
+            if (!navigator.onLine) {
+                setUploadStatus('You are offline. Please turn on internet first.', 'error');
+                return;
+            }
+
+            const responseFile = await prepareResponseFile();
+            if (!responseFile) return;
+
+            uploadInProgress = true;
+            const uploadBtn = document.getElementById('upload-btn');
+            if (uploadBtn) uploadBtn.disabled = true;
+            setUploadStatus('Uploading responses...', 'pending');
+
+            try {
+                const apiUrl = (API_BASE_URL || '') + '/api/submit-response';
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fileName: responseFile.fileName,
+                        regNumber: studentRegNumber,
+                        quizName: quizData.name,
+                        response: responseFile.fileContent,
+                        submittedAt: responseFile.createdAt
+                    })
+                });
+
+                if (!res.ok) {
+                    const errorData = await res.text();
+                    throw new Error('Upload failed: ' + res.status + ' ' + errorData);
+                }
+
+                uploadSuccessful = true;
+                setUploadStatus('Responses uploaded successfully!', 'success');
+                showToast('Responses uploaded successfully!');
+                if (uploadBtn) uploadBtn.disabled = true;
+            } catch (error) {
+                setUploadStatus('Upload failed. Try again or download the file as backup.', 'error');
+                showToast('Upload failed. Try again or use the download button.');
+                if (uploadBtn) uploadBtn.disabled = false;
+            } finally {
+                uploadInProgress = false;
+            }
+        }
+
+        // ==================== LOCAL DOWNLOAD (BACKUP) ====================
+        async function saveResponseLocally() {
+            const responseFile = await prepareResponseFile();
+            if (!responseFile) return;
+
+            const blob = new Blob([responseFile.fileContent], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = responseFile.fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Response file downloaded!');
+        }
+
+        // ==================== TOAST ====================
+        function showToast(message, duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), duration);
+        }
+
+        // ==================== ANTI-CHEAT ====================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'PrintScreen') {
+                e.preventDefault();
+                if (activityLogger) activityLogger.logEvent('printscreen_blocked', { key: e.key });
+            }
+            if (e.key === 'F11') {
+                e.preventDefault();
+                if (activityLogger) activityLogger.logEvent('fullscreen_blocked', { key: e.key });
+            }
+        });
+
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.tagName === 'IMG') e.preventDefault();
+        });
+
+        // ==================== INIT ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            startInternetPolling();
+        });
+
+        // ==================== CRYPTO LIBRARY ====================
+        const secureCrypto = {
+            async encrypt(data, password) {
+                const jsonString = JSON.stringify(data);
+                const salt = crypto.getRandomValues(new Uint8Array(16));
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const keyMaterial = await this.getKeyMaterial(password);
+                const key = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+                    keyMaterial,
+                    { name: 'AES-GCM', length: 256 },
+                    false,
+                    ['encrypt']
+                );
+                const encoder = new TextEncoder();
+                const encryptedData = await crypto.subtle.encrypt(
+                    { name: 'AES-GCM', iv },
+                    key,
+                    encoder.encode(jsonString)
+                );
+                const encryptedArray = new Uint8Array(encryptedData);
+                const combined = new Uint8Array(salt.length + iv.length + encryptedArray.length);
+                combined.set(salt, 0);
+                combined.set(iv, salt.length);
+                combined.set(encryptedArray, salt.length + iv.length);
+                return this.arrayBufferToBase64(combined);
+            },
+
+            async decrypt(encryptedBase64, password) {
+                const combined = this.base64ToArrayBuffer(encryptedBase64);
+                const salt = combined.slice(0, 16);
+                const iv = combined.slice(16, 28);
+                const encryptedData = combined.slice(28);
+                const keyMaterial = await this.getKeyMaterial(password);
+                const key = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+                    keyMaterial,
+                    { name: 'AES-GCM', length: 256 },
+                    false,
+                    ['decrypt']
+                );
+                const decryptedData = await crypto.subtle.decrypt(
+                    { name: 'AES-GCM', iv },
+                    key,
+                    encryptedData
+                );
+                const decoder = new TextDecoder();
+                return JSON.parse(decoder.decode(decryptedData));
+            },
+
+            async getKeyMaterial(password) {
+                return crypto.subtle.importKey(
+                    'raw',
+                    new TextEncoder().encode(password),
+                    { name: 'PBKDF2' },
+                    false,
+                    ['deriveKey']
+                );
+            },
+
+            arrayBufferToBase64(buffer) {
+                let binary = '';
+                const bytes = new Uint8Array(buffer);
+                for (let i = 0; i < bytes.byteLength; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return btoa(binary);
+            },
+
+            base64ToArrayBuffer(base64) {
+                const binary = atob(base64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return bytes;
+            }
+        };
+    </script>
+</body>
+</html>

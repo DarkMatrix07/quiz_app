@@ -1,0 +1,8 @@
+{
+  "type": "QUIZ_FILE_V3",
+  "version": "3.0",
+  "encrypted": "ixxawA26hSUo+daMl0XyCUdDGnDZu1DjqdD3/CWcpILSLIaKhd1/EzdNEyYACbMThDO23wJvjpI9UQGaI5wMXKyA9UMYPXixKawloAv617S/I6A9ECa6ug5Feflgxq9vDKKRMEXzKhSY0yAkSQUcKnHtBzluvl/EF3wVz0z2eNOVXTXr0cSzfHlRwOwhZmez0DfkCWup1sKf985hmGed8Vf1ARpgVQWM3TJRcFlnUS2mFW+S5yNmEr/DKrQ+oV8WNpGvDAd1DvRHiaK9Vg+AjGVFA2IbKkRBiSVAXOlCgrJXNimT0x5J3B48aDDjUCpQ6PIFMTQ5w2YFz6gn3yozeoELYnDWH/rbUmNPHp/RzuiCKnpH3uhszzI+XztjbROwOx0o5QNy9HkBwknnDWaW49duNdKW0aBJ",
+  "quizName": "Dummy",
+  "createdAt": "2026-01-21T08:24:39.840Z",
+  "hint": "Encrypted with AES-256-GCM. Password required."
+}

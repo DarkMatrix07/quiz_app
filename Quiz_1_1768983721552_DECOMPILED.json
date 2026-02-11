@@ -1,0 +1,147 @@
+{
+  "version": "3.0",
+  "type": "quiz",
+  "name": "Quiz 1",
+  "questions": [
+    {
+      "id": 1768983448664,
+      "type": "mcq",
+      "text": "Find the mean of the following data: 1,3,5,7,9.",
+      "points": 1,
+      "options": {
+        "A": "3",
+        "B": "5",
+        "C": "7",
+        "D": "None of the above"
+      },
+      "correctAnswer": "A"
+    },
+    {
+      "id": 1768983449491,
+      "type": "mcq",
+      "text": "Find the median of the following data:\n65, 55, 27, 23, 42",
+      "points": 1,
+      "options": {
+        "A": "27",
+        "B": "65",
+        "C": "42",
+        "D": "25"
+      },
+      "correctAnswer": "A"
+    },
+    {
+      "id": 1768983450282,
+      "type": "mcq",
+      "text": "Find the median of the following data:\n11, 14, 28, 56, 58, 69, 78, 86, 94, 96",
+      "points": 1,
+      "options": {
+        "A": "58",
+        "B": "69",
+        "C": "63",
+        "D": "None of the above"
+      },
+      "correctAnswer": "A"
+    },
+    {
+      "id": 1768983451125,
+      "type": "mcq",
+      "text": "The weights assigned to different components in an examination or Component Weightage Marks scored is given in the table. Calculate the weighted average score of the student who scored marks as given in the table.\n\nComponent    Weightage       Marks scored\nTheory                   4                      60\nPractical                3                      80\nAssignment               1                      90\nProject                   2                      75",
+      "points": 1,
+      "options": {
+        "A": "72",
+        "B": "76.25",
+        "C": "75.5",
+        "D": "None of the above"
+      },
+      "correctAnswer": "A"
+    },
+    {
+      "id": 1768983456392,
+      "type": "mcq",
+      "text": "Compute the standard deviation for the given population data: 46,54,42,46,32.",
+      "points": 1,
+      "options": {
+        "A": "64",
+        "B": "51.25",
+        "C": "44",
+        "D": "220"
+      },
+      "correctAnswer": "A"
+    },
+    {
+      "id": 1768983456916,
+      "type": "mcq",
+      "text": "Ammu has some toys which are identical and one of them is underweight. Her sister, Harini, chooses one of these toys at random. If the probability for Harini to choose an underweight toy is 0.0833, how many toys Ammu had?",
+      "points": 1,
+      "options": {
+        "A": "12",
+        "B": "13",
+        "C": "5",
+        "D": "6"
+      },
+      "correctAnswer": "A"
+    },
+    {
+      "id": 1768983457124,
+      "type": "mcq",
+      "text": "A pair of dice is rolled and the faces are noted. Let some of the events are defined as\nA: sum of the faces is even,\nB: sum of the faces exceeds 10, and\nC: the faces are same\n\nFind P(A|C)",
+      "points": 1,
+      "options": {
+        "A": "1",
+        "B": "0.3333",
+        "C": "0",
+        "D": "0.1667"
+      },
+      "correctAnswer": "A"
+    },
+    {
+      "id": 1768983457721,
+      "type": "fill",
+      "text": "Find the mean of the following data:\n78, 53, 49, 24, 63, 96, 77, 56, 45, 10.",
+      "points": 1,
+      "correctAnswers": []
+    },
+    {
+      "id": 1768983458361,
+      "type": "fill",
+      "text": "Find the mode of the following data:\n35, 72, 14, 32, 14, 87, 41, 41, 13, 36, 97, 56, 44, 80, 95",
+      "points": 1,
+      "correctAnswers": []
+    },
+    {
+      "id": 1768983458579,
+      "type": "fill",
+      "text": "If the coefficient of variation is 50 and the variance is 16, then find the mean.",
+      "points": 1,
+      "correctAnswers": []
+    },
+    {
+      "id": 1768983458792,
+      "type": "fill",
+      "text": "What is the probability of getting a blue ball from a bag that contains  7 red, 12 yellow and 4 green balls?",
+      "points": 1,
+      "correctAnswers": []
+    },
+    {
+      "id": 1768983459008,
+      "type": "fill",
+      "text": "Mr. Arivazhagan, Mr. Ilavarasan and Mr. Anbarasan attended an interview conducted for appointing a Physical Teacher in a school. Mr. Ilavarasan has 28% chance and Mr.Anbarasan has 27% chance. Also, the chance for implementing monthly Mass Drill (MD) programme in the school is 42% if Mr.Arivazhagan is appointed; 40% if Mr.Ilavarasan is appointed; and 48% if Mr.Anbarasan is appointed.\n\nIs it possible to find the probability of implementing monthly mass drill programme regardless of who gets selected with the given information?\n\nIf so, what is it?",
+      "points": 1,
+      "correctAnswers": []
+    },
+    {
+      "id": 1768983459370,
+      "type": "fill",
+      "text": "Given three identical boxes I, II and III each containing two coins. In box I, both coins are gold coin, in box II, both are silver coins and in the box III, there is one gold and one silver coin. A person chooses a box at random and takes out a coin.\n\nIf the coin is of gold, is it possible to find the probability that the other coin in the box is also of gold with the given information?\n\nIf so, what is it?",
+      "points": 1,
+      "correctAnswers": []
+    }
+  ],
+  "timer": 15,
+  "responsePassword": "123456",
+  "createdAt": "2026-01-21T08:22:01.528Z",
+  "metadata": {
+    "totalQuestions": 13,
+    "totalPoints": 13
+  }
+}

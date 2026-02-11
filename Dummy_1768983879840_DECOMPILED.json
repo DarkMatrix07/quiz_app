@@ -1,0 +1,21 @@
+{
+  "version": "3.0",
+  "type": "quiz",
+  "name": "Dummy",
+  "questions": [
+    {
+      "id": 1768916809189,
+      "type": "fill",
+      "text": "Question 1",
+      "points": 1,
+      "correctAnswers": []
+    }
+  ],
+  "timer": 2,
+  "responsePassword": "xyz",
+  "createdAt": "2026-01-21T08:24:39.822Z",
+  "metadata": {
+    "totalQuestions": 1,
+    "totalPoints": 1
+  }
+}
